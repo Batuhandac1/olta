@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# olta
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Yerel deneyim rezervasyon uygulaması. 22–35 yaş, deneyim ekonomisi. iOS mobile-first; Expo (RN) + Expo Router.
 
-## Get started
+> "Olta atmak" — bir deneyime ilmek atmak. Mercan ana renk, modern grotesk + sınırlı italic serif aksan, açık gri zemin.
 
-1. Install dependencies
+## Bu PR'da ne var
 
-   ```bash
-   npm install
-   ```
+- Tasarım sistemi (token'lar): renk (light + dark), spacing, radii, shadows, motion, tipografi.
+- Self-host fontlar: Bricolage Grotesque (display), Instrument Serif italic (aksan), Inter (UI).
+- Primitive bileşenler: `Button`, `Card`, `Pill`, `Sticker` (Reanimated wiggle), `ThemedText`/`ThemedView`.
+- Onboarding: ilgi alanı seçici, min 3, stagger fade-in.
+- Anasayfa (`keşif`): header overline + Bricolage başlık + italic accent + 3 yatay scroll bölüm (Bu hafta öne çıkanlar / Sana göre / Yakınında) — match score sticker'lı kartlar.
+- 5'li bottom-tab nav: keşif / sana / ara / biletler / sen (lucide ikonlar, fill on focus).
+- Dark mode: sistem tercihi otomatik.
+- Haptic feedback (Light) primary butonlarda.
 
-2. Start the app
+Diğer 4 tab (sana/ara/biletler/sen) doğru voice ile stub — sonraki PR'larda gerçek içerik.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Çalıştırma
 
 ```bash
-npm run reset-project
+cd olta
+npm install
+npm run ios     # macOS — iOS simülatörü
+npm run android # Android emülatörü
+npm run web     # Tarayıcıda hızlı önizleme (native his eksik)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Yapı
 
-### Other setup steps
+```
+src/
+  app/                 # Expo Router (file-based)
+    _layout.tsx        # font yükle + Stack
+    onboarding.tsx     # initial route
+    (tabs)/
+      _layout.tsx      # bottom-tab nav
+      index.tsx        # keşif (home)
+      sana.tsx · ara.tsx · biletler.tsx · sen.tsx
+  components/
+    themed-text.tsx · themed-view.tsx
+    experience-card.tsx · stub-screen.tsx
+    ui/                # button · card · pill · sticker
+  constants/
+    theme.ts           # Colors · FontFamily · Typography · Spacing · Radii · Shadow · Motion
+  data/
+    experiences.ts     # mock — MVP'de Supabase'e taşınır
+  hooks/
+    use-theme.ts · use-color-scheme.ts
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Yön kararı
 
-## Learn more
+"Olgun + Keşif/Eğlenceli" — açık gri zemin (krem değil), modern grotesk + sınırlı italik serif aksan, mercan ana renk (#FF4A24) + saffron pop (sticker). Karaktere sahip ama oyuncak değil.
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Sıradakiler: detay sayfası, checkout, başarı, waitlist, biletler, sen — sonra Faz 1 backend.

@@ -1,28 +1,39 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { ThemeColor, Typography, TypoVariant } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
+  variant?: TypoVariant;
+  /** Renk token'ı (ink/ink2/ink3/primary/...). Default 'ink'. */
+  color?: ThemeColor;
+  /** Legacy scaffold prop — type, korunuyor ki eski tutorial bileşenleri çalışmaya devam etsin. */
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
   themeColor?: ThemeColor;
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+const legacyMap: Record<NonNullable<ThemedTextProps['type']>, TypoVariant> = {
+  default: 'bodyL',
+  title: 'displayXL',
+  subtitle: 'displayL',
+  small: 'body',
+  smallBold: 'body',
+  link: 'body',
+  linkPrimary: 'body',
+  code: 'caption',
+};
+
+export function ThemedText({ style, variant, type, color, themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
+  const resolved = variant ?? (type ? legacyMap[type] : 'bodyL');
+  const colorKey = color ?? themeColor ?? 'ink';
 
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? 'text'] },
-        type === 'default' && styles.default,
-        type === 'title' && styles.title,
-        type === 'small' && styles.small,
-        type === 'smallBold' && styles.smallBold,
-        type === 'subtitle' && styles.subtitle,
-        type === 'link' && styles.link,
-        type === 'linkPrimary' && styles.linkPrimary,
-        type === 'code' && styles.code,
+        Typography[resolved],
+        { color: theme[colorKey] ?? theme.ink },
+        type === 'linkPrimary' && { color: theme.primary },
         style,
       ]}
       {...rest}
@@ -30,44 +41,5 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   );
 }
 
-const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-  },
-});
+// styles kept minimal — variants come from Typography tokens.
+export const _styles = StyleSheet.create({});
